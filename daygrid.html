@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<title>DAYGRID — Student Planner</title>
+<style>
+:root{--navy:#101a35;--blue:#5278e8;--lav:#eef0ff;--bg:#f5f6fb;--muted:#77809a;--line:#e8eaf2;--white:#fff;--green:#16865d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 28px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:1.8px;font-size:22px}.tag{font-size:12px;color:#c8d1ef;margin-top:4px}.date{font-size:12px;color:#c8d1ef}
+main{max-width:760px;margin:auto;padding:16px 14px 95px}.welcome{font-size:21px;font-weight:750;margin:8px 0 14px}
+.progress{background:#202d50;border-radius:18px;padding:16px;color:white;margin-bottom:17px}.progress small{color:#c8d1ef}.progressline{height:8px;background:#3b4867;border-radius:9px;margin-top:12px;overflow:hidden}.progressline span{display:block;height:100%;width:0;background:#9caeff;border-radius:9px;transition:.2s}
+.tabs{display:flex;gap:8px;overflow:auto;margin:4px 0 16px}.tab{border:0;border-radius:12px;padding:10px 14px;background:#e8eaf3;color:#59627c;font-weight:700;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 4px 18px #15234a08}
+.card h2{font-size:16px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}
+input,select{width:100%;padding:12px;border:1px solid #dfe3ee;border-radius:11px;font:inherit;background:white;color:var(--navy);margin:5px 0 10px}
+button.primary{background:var(--blue);color:white;border:0;padding:12px 15px;border-radius:11px;font-weight:750;width:100%}
+.task{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:19px;margin:2px 0}.taskname{flex:1;font-weight:650;font-size:14px}.task.done .taskname{text-decoration:line-through;color:#9aa1b3}.sub{font-size:12px;color:var(--muted);margin-top:4px}.delete{border:0;background:#f2f3f8;color:#7c8498;border-radius:8px;padding:6px 9px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.day{background:#f7f8fc;padding:12px;border-radius:12px;min-height:75px}.day b{font-size:13px}.day p{font-size:12px;color:var(--muted);margin:7px 0 0;white-space:pre-wrap}
+.timer{text-align:center;padding:12px}.clock{font-size:54px;font-weight:800;letter-spacing:1px;margin:12px}.timer button{width:auto;margin:4px 3px;padding:11px 18px}
+.empty{font-size:13px;color:var(--muted);padding:12px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px;display:flex;justify-content:center;color:var(--muted);font-size:11px}
+@media(min-width:600px){main{padding-top:22px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">DAYGRID</div><div class="tag">Your day. Your goals. Your success.</div></div><div class="date" id="todayDate"></div></div></header>
+<main>
+<div class="welcome">Your day, organised ✨</div>
+<div class="progress"><small>TODAY'S PROGRESS</small><div style="font-size:27px;font-weight:800;margin-top:5px" id="progressText">0 / 0 tasks</div><div class="progressline"><span id="progressBar"></span></div></div>
+<div class="tabs">
+<button class="tab active" data-tab="today">Today</button><button class="tab" data-tab="week">Week</button><button class="tab" data-tab="exams">Exams</button><button class="tab" data-tab="focus">Focus</button>
+</div>
+<section class="panel active" id="today">
+<div class="card"><h2>＋ Add a task</h2><form id="taskForm"><input id="taskName" placeholder="What do you need to do?" required maxlength="90"><div class="grid"><div><label class="muted">Subject</label><input id="taskSubject" placeholder="e.g. Maths"></div><div><label class="muted">Due date</label><input id="taskDate" type="date"></div></div><button class="primary">Add task</button></form></div>
+<div class="card"><h2>Today's tasks</h2><div id="taskList" class="empty">No tasks yet. Add one above to get started.</div></div>
+</section>
+<section class="panel" id="week"><div class="card"><h2>Weekly timetable</h2><p class="muted">Add a class, activity or reminder for each day.</p><form id="weekForm"><select id="weekDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><input id="weekActivity" placeholder="e.g. School 7:30 AM – 2:00 PM" required maxlength="90"><button class="primary">Add to timetable</button></form></div><div class="grid" id="weekGrid"></div></section>
+<section class="panel" id="exams"><div class="card"><h2>＋ Add an exam</h2><form id="examForm"><input id="examName" placeholder="Exam or subject name" required maxlength="70"><input id="examDate" type="date" required><button class="primary">Add exam</button></form></div><div class="card"><h2>Upcoming exams</h2><div id="examList" class="empty">No exams added yet.</div></div></section>
+<section class="panel" id="focus"><div class="card timer"><h2>Focus timer</h2><p class="muted">A little focused time adds up.</p><div class="clock" id="clock">25:00</div><div><button class="primary" id="startTimer" style="width:auto">Start</button><button class="delete" id="resetTimer">Reset</button></div><p class="muted" id="timerStatus">Ready when you are.</p></div></section>
+</main><footer>DAYGRID · Your planner stays saved on this device</footer>
+<script>
+const $=id=>document.getElementById(id);
+const load=(key,def)=>{try{return JSON.parse(localStorage.getItem('daygrid_'+key))||def}catch{return def}};
+const save=(key,val)=>localStorage.setItem('daygrid_'+key,JSON.stringify(val));
+let tasks=load('tasks',[]), timetable=load('timetable',[]), exams=load('exams',[]);
+$('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active')}));
+function renderTasks(){let done=tasks.filter(t=>t.done).length;$('progressText').textContent=`${done} / ${tasks.length} tasks`;$('progressBar').style.width=(tasks.length?done/tasks.length*100:0)+'%';let list=$('taskList');if(!tasks.length){list.className='empty';list.textContent='No tasks yet. Add one above to get started.';return}list.className='';list.innerHTML='';tasks.forEach((t,i)=>{let row=document.createElement('div');row.className='task'+(t.done?' done':'');let check=document.createElement('input');check.type='checkbox';check.checked=t.done;check.addEventListener('change',()=>{tasks[i].done=check.checked;save('tasks',tasks);renderTasks()});let info=document.createElement('div');info.className='taskname';info.textContent=t.name;let sub=document.createElement('div');sub.className='sub';sub.textContent=[t.subject,t.date].filter(Boolean).join(' · ');info.append(sub);let del=document.createElement('button');del.className='delete';del.textContent='×';del.setAttribute('aria-label','Delete task');del.onclick=()=>{tasks.splice(i,1);save('tasks',tasks);renderTasks()};row.append(check,info,del);list.append(row)})}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();tasks.push({name:$('taskName').value.trim(),subject:$('taskSubject').value.trim(),date:$('taskDate').value,done:false});save('tasks',tasks);e.target.reset();renderTasks()});
+function renderWeek(){let grid=$('weekGrid');grid.innerHTML='';['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].forEach(day=>{let box=document.createElement('div');box.className='day';let b=document.createElement('b');b.textContent=day;let p=document.createElement('p');p.textContent=timetable.filter(x=>x.day===day).map(x=>x.activity).join('\n')||'Nothing planned';box.append(b,p);grid.append(box)})}
+$('weekForm').addEventListener('submit',e=>{e.preventDefault();timetable.push({day:$('weekDay').value,activity:$('weekActivity').value.trim()});save('timetable',timetable);$('weekActivity').value='';renderWeek()});
+function renderExams(){let list=$('examList');list.innerHTML='';if(!exams.length){list.className='empty';list.textContent='No exams added yet.';return}list.className='';exams.sort((a,b)=>a.date.localeCompare(b.date)).forEach((x,i)=>{let row=document.createElement('div');row.className='task';let info=document.createElement('div');info.className='taskname';info.textContent=x.name;let d=new Date(x.date+'T00:00:00');let days=Math.ceil((d-new Date(new Date().toDateString()))/86400000);let sub=document.createElement('div');sub.className='sub';sub.textContent=days<0?'Date has passed':days===0?'Today':`${days} days to go`;info.append(sub);let del=document.createElement('button');del.className='delete';del.textContent='×';del.onclick=()=>{exams.splice(exams.findIndex(y=>y===x),1);save('exams',exams);renderExams()};row.append(info,del);list.append(row)})}
+$('examForm').addEventListener('submit',e=>{e.preventDefault();exams.push({name:$('examName').value.trim(),date:$('examDate').value});save('exams',exams);e.target.reset();renderExams()});
+let seconds=1500,interval=null;function showClock(){$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+$('startTimer').onclick=()=>{if(interval){clearInterval(interval);interval=null;$('startTimer').textContent='Resume';$('timerStatus').textContent='Paused.';return}if(seconds===0)seconds=1500;$('startTimer').textContent='Pause';$('timerStatus').textContent='You’ve got this!';interval=setInterval(()=>{seconds--;showClock();if(seconds<=0){clearInterval(interval);interval=null;$('startTimer').textContent='Start again';$('timerStatus').textContent='Focus session complete. Great work!'}},1000)};
+$('resetTimer').onclick=()=>{clearInterval(interval);interval=null;seconds=1500;showClock();$('startTimer').textContent='Start';$('timerStatus').textContent='Ready when you are.'};
+renderTasks();renderWeek();renderExams();showClock();
+</script>
+</body></html>
